@@ -6,6 +6,7 @@ import { GmailConnectCard } from './components/auth/GmailConnectCard';
 import { AppLayout } from './components/layout/AppLayout';
 import { InboxView } from './views/InboxView';
 import { LiveAnalyzerView } from './views/LiveAnalyzerView';
+import { TeamView } from './views/TeamView';
 import { DashboardView } from './views/DashboardView';
 import { ThreatIntelView } from './views/ThreatIntelView';
 import { SettingsView } from './views/SettingsView';
@@ -93,8 +94,8 @@ export const App: React.FC = () => {
     );
   }
 
-  // Publicly accessible views without login: /lab, /privacy, /terms
-  if (!user && (route === '/lab' || route === '/privacy' || route === '/terms')) {
+  // Publicly accessible views: /team (always), and /lab, /privacy, /terms when logged out
+  if (route === '/team' || (!user && (route === '/lab' || route === '/privacy' || route === '/terms'))) {
     return (
       <div className="min-h-screen bg-[#FBFBFD] text-slate-900 font-['Plus_Jakarta_Sans',sans-serif] flex flex-col">
         <header className="sticky top-0 z-40 bg-[#FBFBFD]/85 backdrop-blur-2xl border-b border-slate-200/70">
@@ -125,6 +126,15 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
+                onClick={() => navigate('/team')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  route === '/team' ? 'bg-slate-200/80 text-slate-950' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Dev Team
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('/lab')}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                   route === '/lab' ? 'bg-slate-200/80 text-slate-950' : 'text-slate-600 hover:text-slate-900'
@@ -134,10 +144,10 @@ export const App: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate(user ? '/inbox' : '/auth')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition cursor-pointer"
               >
-                <span>Connect Gmail</span>
+                <span>{user ? 'Open Inbox' : 'Connect Gmail'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -146,6 +156,7 @@ export const App: React.FC = () => {
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6">
           {route === '/lab' && <LiveAnalyzerView />}
+          {route === '/team' && <TeamView />}
           {route === '/privacy' && <PrivacyPolicyView />}
           {route === '/terms' && <TermsConditionsView />}
         </main>

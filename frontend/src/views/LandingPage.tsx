@@ -185,6 +185,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Threat Lab</span>
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/team')}
+              className="px-3.5 py-1.5 rounded-full hover:bg-white hover:text-slate-950 hover:shadow-2xs transition cursor-pointer"
+            >
+              Dev Team
+            </button>
             <a
               href="#faq"
               className="px-3.5 py-1.5 rounded-full hover:bg-white hover:text-slate-950 hover:shadow-2xs transition"
@@ -269,6 +276,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>Live Threat Lab (No Login)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate('/team');
+                }}
+                className="w-full text-left px-4 py-2.5 rounded-2xl hover:bg-slate-100 hover:text-slate-950 cursor-pointer"
+              >
+                Dev Team
               </button>
               <a
                 href="#faq"

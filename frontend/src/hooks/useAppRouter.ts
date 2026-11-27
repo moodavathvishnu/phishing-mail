@@ -4,6 +4,7 @@ export type AppRoute =
   | '/'
   | '/auth'
   | '/lab'
+  | '/team'
   | '/inbox'
   | '/reports'
   | '/threat-intel'
@@ -15,6 +16,7 @@ const VALID_ROUTES: Set<string> = new Set([
   '/',
   '/auth',
   '/lab',
+  '/team',
   '/inbox',
   '/reports',
   '/threat-intel',
