@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://guard-mail.onrender.com/api/$1"
+      "destination": "https://phishing-mail-production.up.railway.app/api/$1"
     },
     {
       "source": "/(.*)",
