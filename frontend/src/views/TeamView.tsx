@@ -46,8 +46,8 @@ const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'GM-05',
-    name: 'Vivek Vardhan',
-    initials: 'VV',
+    name: 'A Vivek Vardhan',
+    initials: 'AV',
     photo: '/team/vivek.jpg',
     accent: 'from-amber-500 via-orange-600 to-rose-600',
   },
