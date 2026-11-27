@@ -1,0 +1,36 @@
+# =====================================================================
+# Agentic Phishing Defense Layer 2.0 - Backend Python Dependencies
+# =====================================================================
+
+# Core Web Framework & ASGI Server
+fastapi>=0.110.0,<1.0.0
+uvicorn[standard]>=0.28.0
+python-multipart>=0.0.9
+
+# Configuration & Settings Management
+pydantic>=2.7.0
+pydantic-settings>=2.2.0
+python-dotenv>=1.0.0
+
+# Database & ORM
+sqlalchemy>=2.0.0
+
+# Security, Encryption & OAuth Authentication
+cryptography>=42.0.0
+pyjwt>=2.8.0
+
+# HTTP Networking & LLM Clients
+requests>=2.31.0
+httpx>=0.27.0
+
+# HTML DOM Inspection & Web Crawling
+beautifulsoup4>=4.12.0
+
+# Neural/Semantic Embeddings, Threat Intel RAG & ML Forensics
+torch>=2.1.0
+scikit-learn>=1.4.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# Testing & Quality Assurance (Optional)
+pytest>=8.0.0

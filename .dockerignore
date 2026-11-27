@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.git/
+.gitignore
+.env
+*.db
+*.db-shm
+*.db-wal
+frontend/node_modules/
+frontend/dist/
+logs/
+*.log
