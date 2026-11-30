@@ -1,4 +1,4 @@
-# Phishing Defense 2.0: Agentic Multi-Agent Security Layer
+# Phishing Defense : Agentic Multi-Agent Security Layer
 
 A next-generation enterprise cybersecurity pipeline replacing classical single-model classifiers with an **Autonomous Multi-Agent Orchestration Architecture**.
 
