@@ -14,6 +14,7 @@ from backend.services.gmail_service import sync_user_gmail_inbox, background_syn
 from backend.orchestrator.agent_orchestrator import agent_orchestrator, OrchestratorPipelineResult
 from backend.agents.deep_threat_evaluator import deep_threat_evaluator
 from backend.utils.email_parser import email_parser
+from backend.utils.payload_compactor import compact_pipeline_payload
 from backend.api.routes_orchestrator import get_email_presets
 
 router = APIRouter(prefix="/api/v1/emails", tags=["Mailbox & Emails"])
@@ -270,7 +271,7 @@ def ingest_and_analyze(req: IngestEmailRequest, db: Session = Depends(get_db)):
         risk_score=norm_score,
         confidence=result.final_decision.confidence_score,
         threat_category=result.final_decision.threat_category,
-        pipeline_result_json=result.model_dump()
+        pipeline_result_json=compact_pipeline_payload(result.model_dump())
     )
     db.add(item)
     db.commit()
@@ -307,7 +308,7 @@ def get_email_detail(email_id: str, refresh: bool = Query(False), db: Session = 
             to=email_msg.recipient or "",
             headers=email_msg.raw_headers or {}
         )
-        pipeline_payload = fresh_res.model_dump()
+        pipeline_payload = compact_pipeline_payload(fresh_res.model_dump())
         email_msg.pipeline_result_json = pipeline_payload
         email_msg.verdict = fresh_res.final_decision.verdict
         email_msg.risk_score = normalize_score(fresh_res.final_decision.risk_score)
@@ -455,7 +456,7 @@ def reanalyze_email(email_id: str, db: Session = Depends(get_db)):
     email_msg.risk_score = normalize_score(result.final_decision.risk_score)
     email_msg.confidence = result.final_decision.confidence_score
     email_msg.threat_category = result.final_decision.threat_category
-    email_msg.pipeline_result_json = result.model_dump()
+    email_msg.pipeline_result_json = compact_pipeline_payload(result.model_dump())
     db.commit()
 
     return get_email_detail(email_id, refresh=False, db=db)

@@ -1,112 +1,135 @@
-# Phishing Defense : Agentic Multi-Agent Security Layer
+# Phishing Defense: 10-Stage Neural-Agentic Security Layer
 
-A next-generation enterprise cybersecurity pipeline replacing classical single-model classifiers with an **Autonomous Multi-Agent Orchestration Architecture**.
+An enterprise email security platform combining a **10-Stage Neural-Agentic Pipeline** (BERT + Multi-Head Attention + BiGRU + Agentic Graph + MCP + 10k-Sample Threat Intel RAG + Deterministic Rule Gatekeeper + LLM Decision Officer) with Gmail OAuth integration and a React SOC dashboard.
 
 ---
 
-## 🏛️ Architecture Overview
+## Architecture Overview
 
 ```
-                      EMAIL
-                        ↓
-              AGENTIC ORCHESTRATOR
-                        ↓
-       ┌────────────────┼────────────────┐
-       ↓                ↓                ↓
-   LLM Agent        URL Analysis      Header Analysis
-       ↓                ↓                ↓
-  Content Risk       URL Risk         Auth Risk
-       │                │                │
-       └────────────────┼────────────────┘
-                        ↓
-                 THREAT INTEL RAG
-                        ↓
-                  Retrieved Evidence
-                        ↓
-                  EVIDENCE FUSION
-                        ↓
-                RULE + LLM DECISION
-                        ↓
-          ┌─────────────┼─────────────┐
-          ↓             ↓             ↓
-        SAFE       SUSPICIOUS      PHISHING
+                                 EMAIL INPUT
+                                      │
+  [1] Email Feature Extraction ───────┴──> Lexical, Structural, Auth & URL Features
+  [2] BERT Contextual Encoder ───────────> 768-dim Token & Sentence Representations
+  [3] Multi-Head Self-Attention (8 Heads)> Critical Focus Tokens & Pair Correlations
+  [4] BiGRU Recurrent Layer ─────────────> Sequential Escalation Velocity
+  [5] Unified Feature Representation ────> 6-Dim Threat Vector & Routing Triggers
+  [6] Agentic Graph State Router ────────> Dynamic Investigation Path Selection
+                                      │
+  [7] Parallel Multi-Agent Layer ─────┼──> LLM Content Agent (Content Risk)
+                                      ├──> URL Analysis & Deep Crawler (URL Risk)
+                                      └──> Header Auth Agent (Auth Risk)
+                                      │
+  [8] MCP + Threat Intel RAG ────────────> External Tool Telemetry + 10k TF-IDF RAG
+  [9] Evidence Correlation Matrix ───────> Cross-Agent Corroboration & MITRE TTPs
+ [10] Rule Gatekeeper + LLM Decision ────> SAFE | SUSPICIOUS | PHISHING
 ```
 
 ---
 
-## ⚡ Key Subsystems
+## Key Subsystems
 
-### 1. Agentic Orchestrator
-- Dispatches parsed email payload concurrently to **3 specialized sub-agents** via async thread pooling.
-- Tracks real-time execution telemetry, agent latency, and forensic trace history.
+### 1. 10-Stage Neural-Agentic Orchestrator (`backend/orchestrator/agent_orchestrator.py`)
+- Executes Stages 1–10 with per-stage latency tracing and structured agent telemetry (`GET /api/v1/orchestrator/metrics`).
+- Dispatches the Tri-Agent Investigation Layer concurrently via thread pooling.
+- Compacts persisted pipeline payloads via `backend/utils/payload_compactor.py` before saving to SQLite to keep database storage and memory usage bounded.
 
-### 2. Tri-Agent Analysis Layer
-- **LLM Content Agent (`Content Risk`)**: Evaluates psychological urgency, social engineering pretexts, credential harvesting cues, executive impersonation, and linguistic anomalies using Groq LLM inference (`openai/gpt-oss-120b`).
-- **URL Analysis Agent (`URL Risk`)**: Performs deep forensic analysis detecting Unicode Homoglyphs / IDN Punycode, Typosquatting against 150+ high-value brands (Levenshtein distance & brand token extraction), abused TLDs, URL shorteners, raw IP hosts, and subdomain deception.
-- **Header Analysis Agent (`Auth Risk`)**: Validates RFC 5322 compliance, SPF / DKIM / DMARC verification results, Return-Path vs Header-From domain alignment, Display Name spoofing, and MTA relay routing hops.
+### 2. Multi-Agent Investigation Layer (`backend/agents/`)
+- **LLM Content Agent (`llm_content_agent.py`)**: Evaluates social engineering, psychological coercion, credential harvesting, and brand impersonation using few-shot prompting and exact verbatim phrase quoting. Combines LLM inference with `BERTSemanticModel` contextual scoring.
+- **URL Analysis Agent & Deep Crawler (`url_analysis_agent.py`, `deep_url_crawler.py`)**:
+  - Detects raw IPv4 hosts, IDN Punycode / Cyrillic-Greek homoglyphs, URL shorteners, abused TLDs, userinfo `@` deception, and typosquatting/brand squatting across 45+ enterprise, banking, crypto, and logistics brands.
+  - Queries ICANN **RDAP** (`https://rdap.org/domain/...`) with caching for domain age and newly registered domain detection (`< 30` days).
+  - Tracks full multi-hop HTTP redirect chains, cross-domain hops, shortener concealment, open-redirect abuse, and in-site DOM credential forms.
+- **Header Analysis Agent (`header_analysis_agent.py`)**: Validates RFC 5322 headers, SPF / DKIM / DMARC results, Return-Path vs. From alignment, Display-Name spoofing, Reply-To mismatches, and MTA relay hops.
 
-### 3. Threat Intel RAG (Retrieval-Augmented Generation)
-- Curated vector knowledge base indexing active **MITRE ATT&CK T1566 techniques** (T1566.001 Spearphishing Attachment, T1566.002 Spearphishing Link, BEC Executive Wire Fraud, EvilProxy reverse-proxy MFA bypass, DocuSign lures, Quishing).
-- Synthesizes findings across Content, URL, and Auth agents into a semantic threat query to retrieve high-similarity threat profiles and tactical mitigation playbooks.
+### 3. Threat Intel RAG & MCP Layer (`backend/threat_intel_rag/`, `backend/pipeline/mcp_rag_engine.py`)
+- **10,000-Sample Balanced RAG Index (`rag_knowledge_base_10k.pkl`)**: TF-IDF cosine similarity retrieval over 5,000 safe and 5,000 phishing samples plus curated **MITRE ATT&CK T1566** campaign profiles.
+- **MCP Tool Telemetry**: Standardizes domain reputation, URL sandboxing, DNS verification, and threat-feed lookups.
 
-### 4. Evidence Fusion Engine
-- Dynamically computes adaptive weights based on threat evidence (e.g. shifts weights automatically for text-only BEC spear-phishing vs link-heavy credential attacks).
-- Performs cross-agent corroboration and contradiction checks to generate a fused composite threat score (0-100).
-
-### 5. Rule + LLM Decision Engine
-- **Deterministic Gatekeeper Rules**: Evaluates strict cybersecurity policies (DMARC fail with credential request, internationalized homoglyph abuse, direct IPv4 link) to enforce deterministic verdicts.
-- **LLM Decision Agent**: Synthesizes the entire fused dossier to deliver the final verdict (**`SAFE`**, **`SUSPICIOUS`**, or **`PHISHING`**), confidence score, executive threat briefing, and actionable SOC incident response playbooks.
+### 4. Deterministic Rule Gatekeeper + LLM Decision Engine (`backend/decision/`, `backend/pipeline/decision_engine.py`)
+- **High-Precision Hard Override Rules (`rule_engine.py`)**:
+  - Display-Name vs. From-domain mismatch + credential keywords -> `PHISHING`
+  - Homoglyph / Punycode + brand token -> `PHISHING`
+  - DMARC fail + credential verification / wire transfer language -> `PHISHING`
+  - Reply-To domain mismatch + financial language -> `SUSPICIOUS` / `PHISHING`
+- **LLM Decision Officer**: Synthesizes the 10-stage dossier into `SAFE`, `SUSPICIOUS`, or `PHISHING` with plain-English explanations (`what_happened`, `why_risky`, `what_to_do`), threat indicators, and SOC remediation playbooks.
+- **Resilient LLM Client (`backend/utils/llm_client.py`)**: Prioritizes Local LLM (Ollama / LM Studio) when enabled, falls back to Groq (`GROQ_MODEL`, `FALLBACK_MODEL`) and OpenAI, enforces circuit-breaker cooldowns on rate limits/timeouts, and recovers cleanly to deterministic heuristics when offline.
 
 ---
 
-## 🚀 Quickstart Guide
+## Quickstart Guide
 
-### 1. Requirements
+### 1. Prerequisites
 - Python 3.10+
 - Node.js 18+
+- Optional: [Ollama](https://ollama.com/) (for local LLM inference) or a Groq / OpenAI API key
 
-### 2. Launching the Application
-Run the one-click launcher from the `phising 2` directory:
+### 2. Installation
+```bash
+# Install backend dependencies
+pip install -r requirements.txt
 
+# Install frontend dependencies
+cd frontend
+npm install
+cd ..
+```
+
+### 3. Configuration
+Copy `.env.example` to `.env` and configure your keys/models as needed:
+```env
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=openai/gpt-oss-120b
+USE_LOCAL_LLM=true
+LOCAL_LLM_URL=http://localhost:11434/v1
+LOCAL_LLM_MODEL=llama3.2
+```
+For Gmail Inbox Sync, also set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in `.env`.
+
+### 4. Launching the Application
+Run the single-command launcher from `phising 2/`:
 ```bash
 python run_app.py
 ```
-
 - **Frontend Security SOC UI**: [http://localhost:3000](http://localhost:3000)
 - **Backend FastAPI Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
 
-### 3. Running Automated Tests
+Or run with Docker:
 ```bash
-python tests/test_full_pipeline.py
+docker-compose up --build
+```
+
+### 5. Running Tests
+```bash
+pytest tests/
 ```
 
 ---
 
-## 📁 Directory Structure
+## Directory Structure
 
-```
+```text
 phising 2/
 ├── backend/
-│   ├── agents/
-│   │   ├── llm_content_agent.py      # LLM Agent -> Content Risk
-│   │   ├── url_analysis_agent.py     # URL Analysis -> URL Risk
-│   │   └── header_analysis_agent.py  # Header Analysis -> Auth Risk
-│   ├── threat_intel_rag/
-│   │   ├── knowledge_base.py         # MITRE ATT&CK TTP Knowledge Base
-│   │   └── rag_engine.py             # Threat Intel RAG Engine
-│   ├── fusion/
-│   │   └── evidence_fusion.py        # Multi-factor dynamic evidence fusion
-│   ├── decision/
-│   │   ├── rule_engine.py            # Hard policy deterministic rules
-│   │   └── decision_engine.py        # Rule + LLM Decision Engine
-│   ├── orchestrator/
-│   │   └── agent_orchestrator.py     # Master agentic orchestrator
-│   ├── api/                          # FastAPI route controllers
-│   ├── database/                     # SQLAlchemy SQLite persistence
-│   ├── utils/                        # LLM client & email parsers
-│   └── main.py                       # FastAPI application entry
-├── frontend/                         # Modern React + TypeScript + Tailwind UI
-├── tests/                            # Comprehensive integration test suite
-├── run_app.py                        # Single-command launcher
-└── .env                              # Environment configuration
+│   ├── agents/                 # Content, URL, Header, and Deep Threat Evaluator agents
+│   ├── api/                    # FastAPI routes (orchestrator, emails, auth, dashboard, history)
+│   ├── auth/                   # Google OAuth 2.0, JWT sessions, Fernet token encryption
+│   ├── database/               # SQLAlchemy models & SQLite persistence (agentic_phishing.db)
+│   ├── decision/               # Deterministic Rule Engine & LLM Decision Engine
+│   ├── fusion/                 # Adaptive multi-agent Evidence Fusion
+│   ├── models/                 # BERT semantic model & TF-IDF calibrator
+│   ├── orchestrator/           # 10-stage Master Agentic Orchestrator
+│   ├── pipeline/               # Stages 1-10 (Features, BERT, Attention, BiGRU, Graph, MCP+RAG, Decision)
+│   ├── services/               # Gmail OAuth sync & background inbox scanning
+│   ├── threat_intel_rag/       # MITRE ATT&CK knowledge base & 10k TF-IDF RAG engine
+│   ├── utils/                  # LLM client, email parser, deep URL crawler, payload compactor, logger
+│   ├── config.py               # Pydantic settings & environment configuration
+│   └── main.py                 # FastAPI application entry point
+├── frontend/                   # React + TypeScript + Vite + Tailwind CSS SOC UI
+├── tests/                      # Integration & OAuth test suite
+├── Dockerfile                  # Container image definition
+├── docker-compose.yml          # Multi-service container orchestration
+├── requirements.txt            # Python backend dependencies
+├── run_app.py                  # Single-command dev launcher (FastAPI + Vite)
+└── .env.example                # Environment variable template
 ```

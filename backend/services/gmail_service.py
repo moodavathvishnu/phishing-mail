@@ -13,6 +13,7 @@ from backend.database.models import User, OAuthToken, EmailItem
 from backend.auth.security import decrypt_token, encrypt_token
 from backend.auth.oauth import refresh_access_token
 from backend.orchestrator.agent_orchestrator import agent_orchestrator
+from backend.utils.payload_compactor import compact_pipeline_payload
 
 GMAIL_API_BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 _active_sync_users: set[str] = set()
@@ -334,7 +335,7 @@ def _build_email_item_from_analysis(
         risk_score=round(max(0.0, min(1.0, analysis_result.final_decision.risk_score / 100.0)), 2),
         confidence=analysis_result.final_decision.confidence_score,
         threat_category=analysis_result.final_decision.threat_category,
-        pipeline_result_json=pipeline_payload
+        pipeline_result_json=compact_pipeline_payload(pipeline_payload)
     )
 
 

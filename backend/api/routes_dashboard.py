@@ -97,6 +97,15 @@ def get_dashboard_statistics(request: Request, time_range: str = "all", db: Sess
     recent_threats_q = (
         q_base
         .filter(EmailItem.verdict.in_(["PHISHING", "SUSPICIOUS"]))
+        .with_entities(
+            EmailItem.id,
+            EmailItem.sender_name,
+            EmailItem.sender_email,
+            EmailItem.subject,
+            EmailItem.verdict,
+            EmailItem.risk_score,
+            EmailItem.received_at,
+        )
         .order_by(desc(EmailItem.received_at))
         .limit(8)
         .all()
@@ -104,13 +113,13 @@ def get_dashboard_statistics(request: Request, time_range: str = "all", db: Sess
 
     recent_threats = [
         {
-            "id": t.id,
-            "sender_name": t.sender_name or t.sender_email,
-            "sender_email": t.sender_email,
-            "subject": t.subject,
-            "risk_category": t.verdict.lower(),
-            "risk_score": normalize_score(t.risk_score),
-            "received_at": t.received_at.isoformat() if t.received_at else None
+            "id": t[0],
+            "sender_name": t[1] or t[2],
+            "sender_email": t[2],
+            "subject": t[3],
+            "risk_category": (t[4] or "suspicious").lower(),
+            "risk_score": normalize_score(t[5]),
+            "received_at": t[6].isoformat() if t[6] else None
         }
         for t in recent_threats_q
     ]
