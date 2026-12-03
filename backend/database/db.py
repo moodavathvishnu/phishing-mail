@@ -60,7 +60,6 @@ def init_db():
         raw_conn.close()
     except Exception as e:
         print(f"[!] Migration notice: {e}")
-
     db = SessionLocal()
     try:
         # Seed Threat Intel Knowledge Base
